@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f3ef">
 <title>Zeit</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Zeit">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -135,6 +142,21 @@ const unlock=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext
 const beep=(f=880,d=.12)=>{if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);const n=ac.currentTime;g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.3,n+.01);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.start(n);o.stop(n+d+.02)}catch(e){}};
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 
+/* Bildschirm anlassen, solange Stoppuhr oder Intervall laufen */
+let wl=null,wlBusy=false;
+async function wake(){
+  if(wlBusy||!('wakeLock' in navigator))return;
+  const need=(sw.run||iv.run)&&document.visibilityState==='visible';
+  wlBusy=true;
+  try{
+    if(need&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}
+    else if(!need&&wl){await wl.release();wl=null}
+  }catch(e){wl=null;wlBusy=false;return}
+  wlBusy=false;
+  if(((sw.run||iv.run)&&document.visibilityState==='visible')!==!!wl)wake();
+}
+document.addEventListener('visibilitychange',()=>wake());
+
 /* ---------- Stoppuhr ---------- */
 const sw={run:false,start:0,acc:0,laps:[]};
 const swEl=()=>sw.acc+(sw.run?performance.now()-sw.start:0);
@@ -150,6 +172,7 @@ function swUi(){
   $('swGo').classList.toggle('on',sw.run);
   $('swB').textContent=sw.run||!sw.acc?'Runde':'Zurücksetzen';
   $('swB').disabled=!sw.run&&!sw.acc;
+  wake();
 }
 $('swGo').onclick=()=>{unlock();if(sw.run){sw.acc+=performance.now()-sw.start;sw.run=false}else{sw.start=performance.now();sw.run=true}swUi()};
 $('swB').onclick=()=>{if(sw.run){sw.laps.push(swEl());swLaps()}else{sw.acc=0;sw.laps=[];swLaps()}swUi()};
@@ -177,6 +200,7 @@ function ivUi(){
   $('ivGo').classList.toggle('on',iv.run);
   $('ivReset').disabled=!ivBusy();
   for(const b of document.querySelectorAll('#ivSet button,#presets button'))b.disabled=ivBusy();
+  wake();
 }
 document.querySelector('#iv').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
@@ -272,6 +296,7 @@ $('ivGo').addEventListener('click',()=>{done=false});
 $('ivReset').addEventListener('click',()=>{done=false});
 
 setMode();swUi();swLaps();ivCfgUi();ivUi();requestAnimationFrame(frame);
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body>
