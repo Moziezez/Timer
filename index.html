@@ -26,7 +26,7 @@
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
 .app{min-height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:18px;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 44px;background:var(--line);border-radius:14px;padding:4px;gap:4px}
 .seg a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;color:var(--mute);text-decoration:none;font-weight:600;font-size:15px;transition:background .2s,color .2s}
 .seg a[aria-current=page]{background:var(--face);color:var(--ink);box-shadow:0 1px 3px #0000001a}
 .seg a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
@@ -77,6 +77,25 @@ button:disabled{opacity:.4;cursor:default}
 .inst .act .go{min-width:0}
 @keyframes drop{from{transform:translate(-50%,130%)}}
 @media(prefers-reduced-motion:reduce){.inst{animation:none}}
+.seg .gear{min-height:44px;width:44px;padding:0;border:0;border-radius:10px;background:transparent;box-shadow:none;color:var(--mute);display:flex;align-items:center;justify-content:center}
+.seg .gear svg{width:22px;height:22px}
+.seg .gear[aria-expanded=true]{background:var(--face);color:var(--ink)}
+.shade{position:fixed;inset:0;z-index:20;background:#0000004d;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.sheet{width:min(100%,520px);background:var(--bg);border-radius:22px 22px 0 0;padding:10px max(16px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));animation:up .3s ease-out;max-height:90vh;overflow:auto}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.sheet h2{font-size:20px;line-height:1.2;margin:0 0 14px;display:flex;justify-content:space-between;align-items:center}
+.sheet h2 button{min-height:44px;font-size:15px;padding:0 18px;box-shadow:none}
+.sheet .row{padding:12px 14px 12px 18px;cursor:pointer}
+.sheet .row b{display:block;font-weight:500}
+.sheet .row small{display:block;font-size:13px;color:var(--mute);line-height:1.4}
+.sw{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;border-radius:16px;background:var(--line);position:relative;cursor:pointer;margin:0;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0000004d;transition:transform .2s}
+.sw:checked{background:var(--red)}.sw:checked::after{transform:translateX(20px)}
+.sw:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.sheet .wide{width:100%;margin-top:14px}
+.sheet .note{margin:14px 0 0;text-align:center;font-size:14px;color:var(--mute)}
+@keyframes up{from{transform:translateY(100%)}}@keyframes fade{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.shade,.sheet{animation:none}.sw,.sw::after{transition:none}}
 </style>
 </head>
 <body>
@@ -86,11 +105,24 @@ button:disabled{opacity:.4;cursor:default}
   <p id="instP">Startet im Vollbild und funktioniert auch offline.</p>
   <div class="act"><button id="instNo">Später</button><button id="instGo" class="go">Installieren</button></div>
 </div>
+<div class="shade" id="setShade" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setT">
+    <div class="grab"></div>
+    <h2 id="setT">Einstellungen <button id="setDone">Fertig</button></h2>
+    <div class="panel">
+      <label class="row" for="pMs"><span><b>Millisekunden anzeigen</b><small>Stoppuhr und Runden mit Hundertstel, z. B. 01:23,45</small></span><input type="checkbox" role="switch" class="sw" id="pMs"></label>
+      <label class="row" for="pSound"><span><b>Töne im Intervall</b><small>Signal bei Phasenwechsel und in den letzten 3 Sekunden</small></span><input type="checkbox" role="switch" class="sw" id="pSound"></label>
+    </div>
+    <button class="wide" id="pInstall">App auf dem Gerät installieren</button>
+    <p class="note" id="pInstNote" hidden>Zeit läuft bereits als installierte App.</p>
+  </div>
+</div>
 <main class="app">
   <nav class="seg" aria-label="Modus">
     <a href="#uhr" data-m="uhr">Uhrzeit</a>
     <a href="#stoppuhr" data-m="stoppuhr">Stoppuhr</a>
     <a href="#intervall" data-m="intervall">Intervall</a>
+    <button class="gear" id="setBtn" aria-label="Einstellungen" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </nav>
 
   <div class="dialwrap">
@@ -153,10 +185,13 @@ const read=$('read');
 const fmt=ms=>{const s=Math.floor(ms/1000),m=Math.floor(s/60),h=Math.floor(m/60);return h?`${h}:${pad(m%60)}:${pad(s%60)}`:`${pad(m)}:${pad(s%60)}`};
 const fmtS=s=>s>=60?`${Math.floor(s/60)}:${pad(s%60)}`:`${s}s`;
 
+/* Einstellungen */
+const prefs=Object.assign({ms:true,sound:true},store.get('prefs',{}));
+
 /* Ton */
 let ac=null;
 const unlock=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}};
-const beep=(f=880,d=.12)=>{if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);const n=ac.currentTime;g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.3,n+.01);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.start(n);o.stop(n+d+.02)}catch(e){}};
+const beep=(f=880,d=.12)=>{if(!ac||!prefs.sound)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);const n=ac.currentTime;g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.3,n+.01);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.start(n);o.stop(n+d+.02)}catch(e){}};
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 
 /* Bildschirm anlassen, solange Stoppuhr oder Intervall laufen */
@@ -183,7 +218,7 @@ function swLaps(){
   const d=L.map((v,i)=>v-(L[i-1]||0)),mn=Math.min(...d),mx=Math.max(...d);
   $('laps').innerHTML=d.map((v,i)=>`<li class="${L.length>2&&v===mn?'best':L.length>2&&v===mx?'worst':''}"><span>Runde ${i+1}</span><b>${fmtCs(v)}</b></li>`).reverse().join('');
 }
-const fmtCs=ms=>`${fmt(ms)},${pad(Math.floor(ms%1000/10))}`;
+const fmtCs=ms=>prefs.ms?`${fmt(ms)},${pad(Math.floor(ms%1000/10))}`:fmt(ms);
 function swUi(){
   $('swGo').textContent=sw.run?'Stopp':(sw.acc?'Weiter':'Start');
   $('swGo').classList.toggle('on',sw.run);
@@ -288,7 +323,7 @@ function frame(){
   }else if(mode==='stoppuhr'){
     const e=swEl();rot($('hS'),(e/1000%60)*6);ring(0);swDraw(e);
     const lap=sw.laps.length?e-sw.laps[sw.laps.length-1]:0;
-    html(`<div class="big">${fmt(e)}<small>,${pad(Math.floor(e%1000/10))}</small></div><div class="lapt">${sw.laps.length?`<span>R${sw.laps.length+1} ·</span> ${fmtCs(lap)}`:'&nbsp;'}</div>`);
+    html(`<div class="big">${fmt(e)}${prefs.ms?`<small>,${pad(Math.floor(e%1000/10))}</small>`:''}</div><div class="lapt">${sw.laps.length?`<span>R${sw.laps.length+1} ·</span> ${fmtCs(lap)}`:'&nbsp;'}</div>`);
   }else{
     const st=ivBusy()?ivState():null;
     if(ivBusy()&&!st){iv.run=false;iv.acc=0;ivUi();beep(660,.2);setTimeout(()=>beep(880,.2),220);setTimeout(()=>beep(1100,.4),440);buzz([200,100,200,100,400]);done=true}
@@ -331,14 +366,27 @@ const showInst=(text,canInstall)=>{
   box.hidden=false;
 };
 const hideInst=()=>{box.hidden=true};
-if(!installed&&!framed&&!snoozed&&location.protocol==='https:'){
-  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;showInst('Startet im Vollbild und funktioniert auch offline.',true)});
-  setTimeout(()=>{
-    if(deferred||!box.hidden)return;
-    if(ios)showInst(`Tippe auf ${share} <strong>Teilen</strong> und dann auf <strong>„Zum Home-Bildschirm“</strong>.`,false);
-    else if(mobile)showInst('Öffne das Browsermenü <strong>⋮</strong> und tippe auf <strong>„App installieren“</strong> oder <strong>„Zum Startbildschirm hinzufügen“</strong>.',false);
-  },2500);
+const autoInst=!installed&&!framed&&!snoozed&&location.protocol==='https:';
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(autoInst)showInst('Startet im Vollbild und funktioniert auch offline.',true)});
+function openInstall(force){
+  if(deferred)return showInst('Startet im Vollbild und funktioniert auch offline.',true);
+  if(ios)return showInst(`Tippe auf ${share} <strong>Teilen</strong> und dann auf <strong>„Zum Home-Bildschirm“</strong>.`,false);
+  if(mobile)return showInst('Öffne das Browsermenü <strong>⋮</strong> und tippe auf <strong>„App installieren“</strong> oder <strong>„Zum Startbildschirm hinzufügen“</strong>.',false);
+  if(force)showInst('Öffne das Browsermenü und wähle <strong>„App installieren“</strong> oder klicke auf das Installieren-Symbol in der Adressleiste. Am Handy: Browsermenü bzw. <strong>Teilen → Zum Home-Bildschirm</strong>.',false);
 }
+if(autoInst)setTimeout(()=>{if(box.hidden)openInstall(false)},2500);
+
+/* ---------- Einstellungen-Dialog ---------- */
+const shade=$('setShade');
+const openSet=()=>{$('pMs').checked=prefs.ms;$('pSound').checked=prefs.sound;$('pInstall').hidden=installed;$('pInstNote').hidden=!installed;shade.hidden=false;$('setBtn').setAttribute('aria-expanded','true');$('setDone').focus()};
+const closeSet=()=>{shade.hidden=true;$('setBtn').setAttribute('aria-expanded','false');$('setBtn').focus()};
+$('setBtn').onclick=openSet;$('setDone').onclick=closeSet;
+shade.addEventListener('click',e=>{if(e.target===shade)closeSet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!shade.hidden)closeSet()});
+const savePrefs=()=>{store.set('prefs',prefs);swLaps()};
+$('pMs').onchange=e=>{prefs.ms=e.target.checked;savePrefs()};
+$('pSound').onchange=e=>{prefs.sound=e.target.checked;savePrefs()};
+$('pInstall').onclick=()=>{closeSet();setTimeout(()=>openInstall(true),150)};
 $('instGo').onclick=async()=>{
   if(!deferred)return hideInst();
   deferred.prompt();
