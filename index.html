@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f3ef">
+<script>try{const t=(JSON.parse(localStorage.getItem('prefs'))||{}).theme,d=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.querySelector('meta[name=theme-color]').content=d?'#121313':'#f4f3ef'}catch(e){}</script>
 <title>Zeit</title>
+<script>try{const t=(JSON.parse(localStorage.getItem('prefs'))||{}).theme;if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -18,9 +20,9 @@
 /* VOICE: ruhig, präzise, wie ein gutes Messgerät – nichts Überflüssiges.
    IDEA: das Zifferblatt einer klassischen Sport-Stoppuhr.
    PICTURE: ein großes SVG-Zifferblatt mit 60 Strichen, Fortschrittsring und rotem Zeiger.
-   COLOUR and TYPE: warmes Papierweiß / tiefes Graphit, Zeigerrot als einziger Akzent, Teal für Pause; Archivo mit Tabellenziffern.
+   COLOUR and TYPE: warmes Papierweiß / tiefes Graphit, Zeigerrot (dunkel) bzw. Blau (hell) als einziger Akzent, Teal für Pause; Archivo mit Tabellenziffern.
    LAYOUT: eine Spalte – Umschalter oben, Zifferblatt mittig, große Tasten unten in Daumenreichweite. */
-:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#121313);--face:light-dark(#ffffff,#1c1d1d);--ink:light-dark(#151515,#f1efe9);--mute:light-dark(#8a8983,#7d7c77);--line:light-dark(#e3e1da,#2c2d2d);--red:#ee3b24;--rest:light-dark(#0f8b7e,#2fc0ae);--l0:light-dark(#f7c3b6,#6a2e24);--l1:light-dark(#b3e0d9,#1d5a52);--l2:light-dark(#f3dc9a,#5c4c1e);--l3:light-dark(#c2d7f0,#2a4563);--sh:light-dark(0 1px 0 #fff inset,0 1px 0 #ffffff10 inset)}
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#121313);--face:light-dark(#ffffff,#1c1d1d);--ink:light-dark(#151515,#f1efe9);--mute:light-dark(#8a8983,#7d7c77);--line:light-dark(#e3e1da,#2c2d2d);--red:light-dark(#2563eb,#ee3b24);--rest:light-dark(#0f8b7e,#2fc0ae);--l0:light-dark(#bcd3f7,#6a2e24);--l1:light-dark(#b3e0d9,#1d5a52);--l2:light-dark(#f3dc9a,#5c4c1e);--l3:light-dark(#dccdf2,#2a4563);--hh:light-dark(#1e3a8a,#a8544b);--hm:light-dark(#2a4fb0,#bd6458);--hs:light-dark(#3b6fe0,#d07a6e);--sh:light-dark(0 1px 0 #fff inset,0 1px 0 #ffffff10 inset)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -31,12 +33,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system
 .seg a[aria-current=page]{background:var(--face);color:var(--ink);box-shadow:0 1px 3px #0000001a}
 .seg a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .dialwrap{position:relative;width:min(100%,46vh,440px);aspect-ratio:1;margin:4px auto 0}
+.dialwrap{container-type:inline-size}
 .dialwrap svg{width:100%;height:100%;display:block;overflow:visible}
 .read{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center}
 .big{font-size:clamp(40px,13vw,62px);font-weight:600;line-height:1.05;letter-spacing:-.02em;white-space:nowrap}
 .big small{font-size:.5em;color:var(--mute);font-weight:500}
 .sub{font-size:15px;color:var(--mute);margin-top:6px;white-space:nowrap}
 .lapt{font-size:clamp(25px,8.2vw,39px);font-weight:500;line-height:1.1;margin-top:6px;white-space:nowrap}.lapt span{color:var(--mute)}
+.clk{font-size:clamp(24px,7vw,34px)}
+.xl .big{font-size:clamp(52px,17vw,84px);font-size:19cqw}.xl .big.long{font-size:14cqw}
+.xl .lapt{font-size:9.5cqw}.xl .clk{font-size:12.5cqw}.xl .read .sub{font-size:max(15px,4.2cqw)}
 .lbl{font-size:8px;font-weight:600;fill:var(--ink)}
 .phase{font-size:14px;font-weight:700;margin-bottom:4px;color:var(--red)}
 .phase.rest{color:var(--rest)}.phase.prep{color:var(--mute)}
@@ -65,7 +71,7 @@ button:disabled{opacity:.4;cursor:default}
 [hidden]{display:none!important}
 .ring{transition:stroke .3s}
 @media(prefers-reduced-motion:reduce){.seg a,.ring{transition:none}}
-@media(min-height:820px){.app{justify-content:center}}
+@media(min-height:820px){.seg{margin-bottom:auto}.app::after{content:"";margin-top:auto}}
 .inst{position:fixed;z-index:10;left:50%;bottom:max(10px,env(safe-area-inset-bottom));width:min(calc(100% - 20px),500px);transform:translate(-50%,0);background:var(--face);border:1px solid var(--line);border-radius:18px;box-shadow:0 -6px 30px #0000002e;padding:14px 14px 14px 16px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;animation:drop .35s ease-out}
 .inst img{width:44px;height:44px;border-radius:11px;grid-row:span 2}
 .inst b{font-size:16px;line-height:1.3}
@@ -92,7 +98,9 @@ button:disabled{opacity:.4;cursor:default}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0000004d;transition:transform .2s}
 .sw:checked{background:var(--red)}.sw:checked::after{transform:translateX(20px)}
 .sw:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-.sheet .wide{width:100%;margin-top:14px}
+.sheet .acts{display:flex;gap:10px;margin-top:14px}.sheet .wide{flex:1}
+.sheet .theme{flex:none;width:56px;padding:0;display:flex;align-items:center;justify-content:center}.sheet .theme svg{width:22px;height:22px}
+.sheet .acts .wide[hidden]+.theme{margin-left:auto}
 .sheet .note{margin:14px 0 0;text-align:center;font-size:14px;color:var(--mute)}
 @keyframes up{from{transform:translateY(100%)}}@keyframes fade{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.shade,.sheet{animation:none}.sw,.sw::after{transition:none}}
@@ -111,9 +119,13 @@ button:disabled{opacity:.4;cursor:default}
     <h2 id="setT">Einstellungen <button id="setDone">Fertig</button></h2>
     <div class="panel">
       <label class="row" for="pMs"><span><b>Millisekunden anzeigen</b><small>Stoppuhr und Runden mit Hundertstel, z. B. 01:23,45</small></span><input type="checkbox" role="switch" class="sw" id="pMs"></label>
+      <label class="row" for="pXl"><span><b>Extra großer Text</b><small>Zeitanzeigen im Zifferblatt noch größer darstellen</small></span><input type="checkbox" role="switch" class="sw" id="pXl"></label>
       <label class="row" for="pSound"><span><b>Töne im Intervall</b><small>Signal bei Phasenwechsel und in den letzten 3 Sekunden</small></span><input type="checkbox" role="switch" class="sw" id="pSound"></label>
     </div>
-    <button class="wide" id="pInstall">App auf dem Gerät installieren</button>
+    <div class="acts">
+      <button class="wide" id="pInstall">App installieren</button>
+      <button class="theme" id="pTheme" aria-label="Farbschema wechseln"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g id="icSun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g><path id="icMoon" d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg></button>
+    </div>
     <p class="note" id="pInstNote" hidden>Zeit läuft bereits als installierte App.</p>
   </div>
 </div>
@@ -133,11 +145,11 @@ button:disabled{opacity:.4;cursor:default}
       <circle id="ring" class="ring" cx="100" cy="100" r="83" fill="none" stroke="var(--red)" stroke-width="3" stroke-linecap="round" pathLength="1000" stroke-dasharray="0 1000" transform="rotate(-90 100 100)"/>
       <g id="swS"></g><g id="swC"></g>
       <g id="hands">
-        <line id="hH" x1="100" y1="100" x2="100" y2="58" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
-        <line id="hM" x1="100" y1="100" x2="100" y2="34" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round"/>
+        <line id="hH" x1="100" y1="100" x2="100" y2="58" stroke="var(--hh)" stroke-width="4" stroke-linecap="round"/>
+        <line id="hM" x1="100" y1="100" x2="100" y2="34" stroke="var(--hm)" stroke-width="2.6" stroke-linecap="round"/>
       </g>
       <line id="hS" x1="100" y1="114" x2="100" y2="20" stroke="var(--red)" stroke-width="1.4" stroke-linecap="round"/>
-      <circle id="hub" cx="100" cy="100" r="3.2" fill="var(--red)"/>
+      <circle id="hub" cx="100" cy="100" r="3.2" fill="var(--hs)"/>
     </svg>
     <div class="read" id="read"></div>
   </div>
@@ -186,7 +198,20 @@ const fmt=ms=>{const s=Math.floor(ms/1000),m=Math.floor(s/60),h=Math.floor(m/60)
 const fmtS=s=>s>=60?`${Math.floor(s/60)}:${pad(s%60)}`:`${s}s`;
 
 /* Einstellungen */
-const prefs=Object.assign({ms:true,sound:true},store.get('prefs',{}));
+const prefs=Object.assign({ms:true,sound:true,xl:false},store.get('prefs',{}));
+const applyXl=()=>document.documentElement.classList.toggle('xl',prefs.xl);applyXl();
+/* Farbschema: hell (blau) / dunkel (rot); ohne Wahl folgt es dem System */
+const darkMq=matchMedia('(prefers-color-scheme: dark)');
+const isDark=()=>prefs.theme?prefs.theme==='dark':darkMq.matches;
+function applyTheme(){
+  const d=isDark(),el=document.documentElement;
+  if(prefs.theme)el.dataset.theme=prefs.theme;else delete el.dataset.theme;
+  document.querySelector('meta[name=theme-color]').content=d?'#121313':'#f4f3ef';
+  const b=$('pTheme');if(!b)return;
+  $('icSun').style.display=d?'':'none';$('icMoon').style.display=d?'none':'';
+  b.setAttribute('aria-label',d?'Helles Farbschema':'Dunkles Farbschema');b.title=b.getAttribute('aria-label');
+}
+darkMq.addEventListener('change',applyTheme);
 
 /* Ton */
 let ac=null;
@@ -275,7 +300,7 @@ function setMode(){
   $('sw').hidden=mode!=='stoppuhr';$('iv').hidden=mode!=='intervall';
   $('hands').style.display=mode==='uhr'?'':'none';
   $('hS').style.display=mode==='intervall'?'none':'';
-  const clk=mode==='uhr';$('hS').setAttribute('y1',clk?114:24);$('hS').setAttribute('y2',clk?20:9);$('hS').setAttribute('stroke-width',clk?1.4:2.4);$('hub').style.display=clk?'':'none';
+  const clk=mode==='uhr';$('hS').setAttribute('y1',clk?114:24);$('hS').setAttribute('y2',clk?20:9);$('hS').setAttribute('stroke-width',clk?1.4:2.4);$('hS').style.stroke=clk?'var(--hs)':'';$('hub').style.display=clk?'':'none';
   if(mode!=='stoppuhr')swClear();
   store.set('mode',mode);
 }
@@ -319,11 +344,11 @@ function frame(){
   if(mode==='uhr'){
     const d=new Date(),ms=d.getMilliseconds(),s=d.getSeconds()+ms/1000,m=d.getMinutes()+s/60,h=d.getHours()%12+m/60;
     rot($('hH'),h*30);rot($('hM'),m*6);rot($('hS'),Math.floor(s)*6);ring(0);
-    html(`<div style="position:absolute;top:62%;left:0;right:0"><div class="big" style="font-size:clamp(24px,7vw,34px)">${pad(d.getHours())}:${pad(d.getMinutes())}<small>:${pad(d.getSeconds())}</small></div><div class="sub" style="margin-top:2px">${days[d.getDay()]}, ${d.getDate()}. ${mons[d.getMonth()]}</div></div>`);
+    html(`<div style="position:absolute;top:62%;left:0;right:0"><div class="big clk">${pad(d.getHours())}:${pad(d.getMinutes())}<small>:${pad(d.getSeconds())}</small></div><div class="sub" style="margin-top:2px">${days[d.getDay()]}, ${d.getDate()}. ${mons[d.getMonth()]}</div></div>`);
   }else if(mode==='stoppuhr'){
     const e=swEl();rot($('hS'),(e/1000%60)*6);ring(0);swDraw(e);
     const lap=sw.laps.length?e-sw.laps[sw.laps.length-1]:0;
-    html(`<div class="big">${fmt(e)}${prefs.ms?`<small>,${pad(Math.floor(e%1000/10))}</small>`:''}</div><div class="lapt">${sw.laps.length?`<span>R${sw.laps.length+1} ·</span> ${fmtCs(lap)}`:'&nbsp;'}</div>`);
+    html(`<div class="big${e>=36e5?' long':''}">${fmt(e)}${prefs.ms?`<small>,${pad(Math.floor(e%1000/10))}</small>`:''}</div><div class="lapt">${sw.laps.length?`<span>R${sw.laps.length+1} ·</span> ${fmtCs(lap)}`:'&nbsp;'}</div>`);
   }else{
     const st=ivBusy()?ivState():null;
     if(ivBusy()&&!st){iv.run=false;iv.acc=0;ivUi();beep(660,.2);setTimeout(()=>beep(880,.2),220);setTimeout(()=>beep(1100,.4),440);buzz([200,100,200,100,400]);done=true}
@@ -352,7 +377,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 
 /* ---------- Installations-Hinweis ---------- */
 const ua=navigator.userAgent;
-const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const installed=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 let framed=true;try{framed=window.top!==window}catch(e){}
 const snoozed=Date.now()<store.get('instLater',0);
 const ios=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
@@ -378,14 +403,16 @@ if(autoInst)setTimeout(()=>{if(box.hidden)openInstall(false)},2500);
 
 /* ---------- Einstellungen-Dialog ---------- */
 const shade=$('setShade');
-const openSet=()=>{$('pMs').checked=prefs.ms;$('pSound').checked=prefs.sound;$('pInstall').hidden=installed;$('pInstNote').hidden=!installed;shade.hidden=false;$('setBtn').setAttribute('aria-expanded','true');$('setDone').focus()};
+const openSet=()=>{$('pMs').checked=prefs.ms;$('pSound').checked=prefs.sound;$('pXl').checked=prefs.xl;$('pInstall').hidden=installed;$('pInstNote').hidden=!installed;shade.hidden=false;$('setBtn').setAttribute('aria-expanded','true');$('setDone').focus()};
 const closeSet=()=>{shade.hidden=true;$('setBtn').setAttribute('aria-expanded','false');$('setBtn').focus()};
 $('setBtn').onclick=openSet;$('setDone').onclick=closeSet;
 shade.addEventListener('click',e=>{if(e.target===shade)closeSet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!shade.hidden)closeSet()});
 const savePrefs=()=>{store.set('prefs',prefs);swLaps()};
 $('pMs').onchange=e=>{prefs.ms=e.target.checked;savePrefs()};
+$('pXl').onchange=e=>{prefs.xl=e.target.checked;applyXl();savePrefs()};
 $('pSound').onchange=e=>{prefs.sound=e.target.checked;savePrefs()};
+$('pTheme').onclick=()=>{prefs.theme=isDark()?'light':'dark';applyTheme();savePrefs()};applyTheme();
 $('pInstall').onclick=()=>{closeSet();setTimeout(()=>openInstall(true),150)};
 $('instGo').onclick=async()=>{
   if(!deferred)return hideInst();
