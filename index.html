@@ -335,7 +335,7 @@ if(!installed&&!framed&&!snoozed&&location.protocol==='https:'){
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;showInst('Startet im Vollbild und funktioniert auch offline.',true)});
   setTimeout(()=>{
     if(deferred||!box.hidden)return;
-    if(ios)showInst(`Tippe unten auf ${share} <strong>Teilen</strong> und dann auf <strong>„Zum Home-Bildschirm“</strong>.`,false);
+    if(ios)showInst(`Tippe auf ${share} <strong>Teilen</strong> und dann auf <strong>„Zum Home-Bildschirm“</strong>.`,false);
     else if(mobile)showInst('Öffne das Browsermenü <strong>⋮</strong> und tippe auf <strong>„App installieren“</strong> oder <strong>„Zum Startbildschirm hinzufügen“</strong>.',false);
   },2500);
 }
