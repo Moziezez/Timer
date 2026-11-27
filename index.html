@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f3ef">
+<title>Zeit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig, präzise, wie ein gutes Messgerät – nichts Überflüssiges.
+   IDEA: das Zifferblatt einer klassischen Sport-Stoppuhr.
+   PICTURE: ein großes SVG-Zifferblatt mit 60 Strichen, Fortschrittsring und rotem Zeiger.
+   COLOUR and TYPE: warmes Papierweiß / tiefes Graphit, Zeigerrot als einziger Akzent, Teal für Pause; Archivo mit Tabellenziffern.
+   LAYOUT: eine Spalte – Umschalter oben, Zifferblatt mittig, große Tasten unten in Daumenreichweite. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#121313);--face:light-dark(#ffffff,#1c1d1d);--ink:light-dark(#151515,#f1efe9);--mute:light-dark(#8a8983,#7d7c77);--line:light-dark(#e3e1da,#2c2d2d);--red:#ee3b24;--rest:light-dark(#0f8b7e,#2fc0ae);--l0:light-dark(#f7c3b6,#6a2e24);--l1:light-dark(#b3e0d9,#1d5a52);--l2:light-dark(#f3dc9a,#5c4c1e);--l3:light-dark(#c2d7f0,#2a4563);--sh:light-dark(0 1px 0 #fff inset,0 1px 0 #ffffff10 inset)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
+.app{min-height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:18px;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;color:var(--mute);text-decoration:none;font-weight:600;font-size:15px;transition:background .2s,color .2s}
+.seg a[aria-current=page]{background:var(--face);color:var(--ink);box-shadow:0 1px 3px #0000001a}
+.seg a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.dialwrap{position:relative;width:min(100%,46vh,440px);aspect-ratio:1;margin:4px auto 0}
+.dialwrap svg{width:100%;height:100%;display:block;overflow:visible}
+.read{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center}
+.big{font-size:clamp(40px,13vw,62px);font-weight:600;line-height:1.05;letter-spacing:-.02em;white-space:nowrap}
+.big small{font-size:.5em;color:var(--mute);font-weight:500}
+.sub{font-size:15px;color:var(--mute);margin-top:6px;white-space:nowrap}
+.lapt{font-size:clamp(25px,8.2vw,39px);font-weight:500;line-height:1.1;margin-top:6px;white-space:nowrap}.lapt span{color:var(--mute)}
+.lbl{font-size:8px;font-weight:600;fill:var(--ink)}
+.phase{font-size:14px;font-weight:700;margin-bottom:4px;color:var(--red)}
+.phase.rest{color:var(--rest)}.phase.prep{color:var(--mute)}
+.ctrl{display:flex;gap:12px;justify-content:center}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;min-height:56px;padding:0 26px;font-weight:600;font-size:17px;background:var(--face);color:var(--ink);border:1px solid var(--line);box-shadow:var(--sh)}
+button.go{background:var(--red);color:#fff;border-color:transparent;min-width:140px}
+button.go.on{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.4;cursor:default}
+.ctrl button:not(.go){min-width:110px}
+.panel{background:var(--face);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.laps{list-style:none;margin:0;padding:0;max-height:34vh;overflow:auto}
+.laps li{display:flex;justify-content:space-between;padding:12px 18px;border-top:1px solid var(--line);font-size:16px}
+.laps li:first-child{border-top:0}.laps span:first-child{color:var(--mute)}
+.laps .best b{color:var(--rest)}.laps .worst b{color:var(--red)}
+.empty{padding:16px 18px;color:var(--mute);font-size:15px}
+.row{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 8px 18px;border-top:1px solid var(--line);gap:10px}
+.row:first-child{border-top:0}
+.row label{font-weight:500}.row label i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:var(--red)}
+.row.r2 label i{background:var(--rest)}.row.r3 label i{background:var(--mute)}
+.step{display:flex;align-items:center;gap:4px}
+.step button{min-height:44px;width:44px;padding:0;font-size:22px;line-height:1;box-shadow:none}
+.step output{width:64px;text-align:center;font-weight:600;font-size:18px}
+.presets{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.presets button{min-height:40px;padding:0 14px;font-size:14px;font-weight:500;box-shadow:none;color:var(--mute)}
+.total{text-align:center;color:var(--mute);font-size:14px;margin:0}
+[hidden]{display:none!important}
+.ring{transition:stroke .3s}
+@media(prefers-reduced-motion:reduce){.seg a,.ring{transition:none}}
+@media(min-height:820px){.app{justify-content:center}}
+</style>
+</head>
+<body>
+<main class="app">
+  <nav class="seg" aria-label="Modus">
+    <a href="#uhr" data-m="uhr">Uhrzeit</a>
+    <a href="#stoppuhr" data-m="stoppuhr">Stoppuhr</a>
+    <a href="#intervall" data-m="intervall">Intervall</a>
+  </nav>
+
+  <div class="dialwrap">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="100" r="97" fill="var(--face)" stroke="var(--line)"/>
+      <g id="ticks"></g>
+      <circle cx="100" cy="100" r="83" fill="none" stroke="var(--line)" stroke-width="3"/>
+      <circle id="ring" class="ring" cx="100" cy="100" r="83" fill="none" stroke="var(--red)" stroke-width="3" stroke-linecap="round" pathLength="1000" stroke-dasharray="0 1000" transform="rotate(-90 100 100)"/>
+      <g id="swS"></g><g id="swC"></g>
+      <g id="hands">
+        <line id="hH" x1="100" y1="100" x2="100" y2="58" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
+        <line id="hM" x1="100" y1="100" x2="100" y2="34" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round"/>
+      </g>
+      <line id="hS" x1="100" y1="114" x2="100" y2="20" stroke="var(--red)" stroke-width="1.4" stroke-linecap="round"/>
+      <circle id="hub" cx="100" cy="100" r="3.2" fill="var(--red)"/>
+    </svg>
+    <div class="read" id="read"></div>
+  </div>
+
+  <!-- Stoppuhr -->
+  <section id="sw" hidden>
+    <div class="ctrl">
+      <button id="swB">Runde</button>
+      <button id="swGo" class="go">Start</button>
+    </div>
+    <div class="panel" style="margin-top:18px"><ul class="laps" id="laps"></ul></div>
+  </section>
+
+  <!-- Intervall -->
+  <section id="iv" hidden>
+    <div class="ctrl">
+      <button id="ivReset">Zurücksetzen</button>
+      <button id="ivGo" class="go">Start</button>
+    </div>
+    <div class="panel" id="ivSet" style="margin-top:18px">
+      <div class="row"><label><i></i>Belastung</label><div class="step"><button data-k="work" data-d="-5" aria-label="Belastung kürzer">−</button><output id="o-work"></output><button data-k="work" data-d="5" aria-label="Belastung länger">+</button></div></div>
+      <div class="row r2"><label><i></i>Pause</label><div class="step"><button data-k="rest" data-d="-5" aria-label="Pause kürzer">−</button><output id="o-rest"></output><button data-k="rest" data-d="5" aria-label="Pause länger">+</button></div></div>
+      <div class="row r3"><label><i></i>Runden</label><div class="step"><button data-k="rounds" data-d="-1" aria-label="Weniger Runden">−</button><output id="o-rounds"></output><button data-k="rounds" data-d="1" aria-label="Mehr Runden">+</button></div></div>
+    </div>
+    <p class="total" id="ivTotal" style="margin-top:12px"></p>
+    <div class="presets" id="presets" style="margin-top:12px"></div>
+  </section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* Zifferblatt-Striche */
+let t='';
+for(let i=0;i<60;i++){const a=i*6*Math.PI/180,big=i%5===0,r1=big?88:91,r2=95,s=Math.sin(a),c=-Math.cos(a);
+  t+=`<line x1="${100+r1*s}" y1="${100+r1*c}" x2="${100+r2*s}" y2="${100+r2*c}" stroke="${big?'var(--ink)':'var(--mute)'}" stroke-width="${big?1.6:.7}" stroke-linecap="round"/>`}
+$('ticks').innerHTML=t;
+
+const rot=(el,deg)=>el.setAttribute('transform',`rotate(${deg} 100 100)`);
+const ring=(f,col)=>{const r=$('ring');r.setAttribute('stroke-dasharray',`${Math.max(0,Math.min(1,f))*1000} 1000`);r.style.stroke=col||''};
+const read=$('read');
+const fmt=ms=>{const s=Math.floor(ms/1000),m=Math.floor(s/60),h=Math.floor(m/60);return h?`${h}:${pad(m%60)}:${pad(s%60)}`:`${pad(m)}:${pad(s%60)}`};
+const fmtS=s=>s>=60?`${Math.floor(s/60)}:${pad(s%60)}`:`${s}s`;
+
+/* Ton */
+let ac=null;
+const unlock=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}};
+const beep=(f=880,d=.12)=>{if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);const n=ac.currentTime;g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.3,n+.01);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.start(n);o.stop(n+d+.02)}catch(e){}};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+/* ---------- Stoppuhr ---------- */
+const sw={run:false,start:0,acc:0,laps:[]};
+const swEl=()=>sw.acc+(sw.run?performance.now()-sw.start:0);
+function swLaps(){
+  const L=sw.laps;
+  if(!L.length){$('laps').innerHTML='<li class="empty">Noch keine Runden</li>';return}
+  const d=L.map((v,i)=>v-(L[i-1]||0)),mn=Math.min(...d),mx=Math.max(...d);
+  $('laps').innerHTML=d.map((v,i)=>`<li class="${L.length>2&&v===mn?'best':L.length>2&&v===mx?'worst':''}"><span>Runde ${i+1}</span><b>${fmtCs(v)}</b></li>`).reverse().join('');
+}
+const fmtCs=ms=>`${fmt(ms)},${pad(Math.floor(ms%1000/10))}`;
+function swUi(){
+  $('swGo').textContent=sw.run?'Stopp':(sw.acc?'Weiter':'Start');
+  $('swGo').classList.toggle('on',sw.run);
+  $('swB').textContent=sw.run||!sw.acc?'Runde':'Zurücksetzen';
+  $('swB').disabled=!sw.run&&!sw.acc;
+}
+$('swGo').onclick=()=>{unlock();if(sw.run){sw.acc+=performance.now()-sw.start;sw.run=false}else{sw.start=performance.now();sw.run=true}swUi()};
+$('swB').onclick=()=>{if(sw.run){sw.laps.push(swEl());swLaps()}else{sw.acc=0;sw.laps=[];swLaps()}swUi()};
+
+/* ---------- Intervall ---------- */
+const cfg=Object.assign({work:30,rest:15,rounds:8},store.get('iv',{}));
+const lim={work:[5,3600],rest:[0,3600],rounds:[1,99]};
+const presets=[['Tabata 20/10 × 8',20,10,8],['30/30 × 10',30,30,10],['45/15 × 8',45,15,8],['60/30 × 6',60,30,6]];
+$('presets').innerHTML=presets.map((p,i)=>`<button data-p="${i}">${p[0]}</button>`).join('');
+const iv={run:false,start:0,acc:0,phases:[],last:-1,lastSec:-1};
+function build(){
+  const p=[{k:'prep',d:5}];
+  for(let r=1;r<=cfg.rounds;r++){p.push({k:'work',d:cfg.work,r});if(cfg.rest&&r<cfg.rounds)p.push({k:'rest',d:cfg.rest,r})}
+  iv.phases=p;
+}
+function ivCfgUi(){
+  $('o-work').textContent=fmtS(cfg.work);$('o-rest').textContent=fmtS(cfg.rest);$('o-rounds').textContent=cfg.rounds;
+  const tot=cfg.work*cfg.rounds+cfg.rest*(cfg.rounds-1);
+  $('ivTotal').textContent=`Gesamtdauer ${fmt(tot*1000)}`;
+  store.set('iv',cfg);
+}
+const ivBusy=()=>iv.run||iv.acc>0;
+function ivUi(){
+  $('ivGo').textContent=iv.run?'Pause':(iv.acc?'Weiter':'Start');
+  $('ivGo').classList.toggle('on',iv.run);
+  $('ivReset').disabled=!ivBusy();
+  for(const b of document.querySelectorAll('#ivSet button,#presets button'))b.disabled=ivBusy();
+}
+document.querySelector('#iv').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.k){const k=b.dataset.k,[lo,hi]=lim[k],dir=Math.sign(+b.dataset.d);let step=+b.dataset.d;if(k!=='rounds'&&(dir>0?cfg[k]>=60:cfg[k]>60))step=dir*15;cfg[k]=Math.max(lo,Math.min(hi,cfg[k]+step));ivCfgUi()}
+  if(b.dataset.p){const p=presets[b.dataset.p];cfg.work=p[1];cfg.rest=p[2];cfg.rounds=p[3];ivCfgUi()}
+});
+$('ivGo').onclick=()=>{unlock();if(iv.run){iv.acc+=performance.now()-iv.start;iv.run=false}else{if(!iv.acc){build();iv.last=-1;iv.lastSec=-1}iv.start=performance.now();iv.run=true}ivUi()};
+$('ivReset').onclick=()=>{iv.run=false;iv.acc=0;ivUi()};
+function ivState(){
+  const el=(iv.acc+(iv.run?performance.now()-iv.start:0))/1000;let t=0;
+  for(let i=0;i<iv.phases.length;i++){const p=iv.phases[i];if(el<t+p.d)return{i,p,left:t+p.d-el};t+=p.d}
+  return null;
+}
+
+/* ---------- Modus & Zeichnen ---------- */
+let mode='uhr';
+function setMode(){
+  const h=location.hash.slice(1);mode=['uhr','stoppuhr','intervall'].includes(h)?h:'uhr';
+  for(const a of document.querySelectorAll('.seg a')){if(a.dataset.m===mode)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+  $('sw').hidden=mode!=='stoppuhr';$('iv').hidden=mode!=='intervall';
+  $('hands').style.display=mode==='uhr'?'':'none';
+  $('hS').style.display=mode==='intervall'?'none':'';
+  const clk=mode==='uhr';$('hS').setAttribute('y1',clk?114:24);$('hS').setAttribute('y2',clk?20:9);$('hS').setAttribute('stroke-width',clk?1.4:2.4);$('hub').style.display=clk?'':'none';
+  if(mode!=='stoppuhr')swClear();
+  store.set('mode',mode);
+}
+window.addEventListener('hashchange',setMode);
+if(!location.hash){const m=store.get('mode','uhr');if(m!=='uhr')history.replaceState(null,'','#'+m)}
+
+/* Stoppuhr-Ringe: jede Minute ein Kreis, nach innen */
+const N=5,MIN=60000,RS=k=>83-k*14,TAU=Math.PI*2;
+function pieces(t0,t1){const out=[];t1=Math.min(t1,N*MIN);let t=t0;while(t<t1){const k=Math.floor(t/MIN),end=Math.min(t1,(k+1)*MIN);out.push({k,a:(t-k*MIN)/MIN,b:(end-k*MIN)/MIN});t=end}return out}
+const arc=(k,a,b,w,col,cap)=>`<circle cx="100" cy="100" r="${RS(k)}" fill="none" stroke="${col}" stroke-width="${w}"${cap?' stroke-linecap="round"':''} pathLength="1000" stroke-dasharray="${(b-a)*1000} 1000" transform="rotate(${a*360-90} 100 100)"/>`;
+const pt=(r,f)=>`${(100+r*Math.sin(f*TAU)).toFixed(2)} ${(100-r*Math.cos(f*TAU)).toFixed(2)}`;
+function label(k,a,b,txt,short,id){
+  const r=RS(k);b=Math.min(b,a+.9999);const len=TAU*r*(b-a),w=t=>t.length*8*.58+3;
+  if(len<w(txt)){txt=short;if(len<w(txt))return ''}
+  const m=(a+b)/2,flip=m>.25&&m<.75,lg=b-a>.5?1:0;
+  const d=flip?`M${pt(r,b)}A${r} ${r} 0 ${lg} 0 ${pt(r,a)}`:`M${pt(r,a)}A${r} ${r} 0 ${lg} 1 ${pt(r,b)}`;
+  return `<path id="${id}" d="${d}" fill="none"/><text class="lbl" dominant-baseline="central" text-anchor="middle"><textPath href="#${id}" startOffset="50%">${txt}</textPath></text>`;
+}
+let swKey='';
+function swDraw(e){
+  const k=Math.min(Math.floor(e/MIN),N-1),key=sw.laps.length+'|'+k;
+  if(key!==swKey){
+    swKey=key;let h='';
+    for(let j=1;j<=k;j++)h+=`<circle cx="100" cy="100" r="${RS(j)}" fill="none" stroke="var(--line)" stroke-width="3"/>`;
+    sw.laps.forEach((end,i)=>{
+      const st=sw.laps[i-1]||0,ps=pieces(st,end);if(!ps.length)return;
+      const col=`var(--l${i%4})`;ps.forEach(p=>h+=arc(p.k,p.a,p.b,12,col));
+      const big=ps.reduce((x,y)=>y.b-y.a>x.b-x.a?y:x);
+      h+=label(big.k,big.a,big.b,`R${i+1} ${((end-st)/1000).toFixed(1)}s`,`R${i+1}`,'lp'+i);
+    });
+    $('swS').innerHTML=h;
+  }
+  $('swC').innerHTML=pieces(sw.laps.length?sw.laps[sw.laps.length-1]:0,e).map(p=>arc(p.k,p.a,p.b,3,'var(--red)',1)).join('');
+}
+const swClear=()=>{$('swS').innerHTML=$('swC').innerHTML='';swKey=''};
+
+const days=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'],mons=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+let prev='';
+const html=s=>{if(s!==prev){read.innerHTML=s;prev=s}};
+function frame(){
+  if(mode==='uhr'){
+    const d=new Date(),ms=d.getMilliseconds(),s=d.getSeconds()+ms/1000,m=d.getMinutes()+s/60,h=d.getHours()%12+m/60;
+    rot($('hH'),h*30);rot($('hM'),m*6);rot($('hS'),Math.floor(s)*6);ring(0);
+    html(`<div style="position:absolute;top:62%;left:0;right:0"><div class="big" style="font-size:clamp(24px,7vw,34px)">${pad(d.getHours())}:${pad(d.getMinutes())}<small>:${pad(d.getSeconds())}</small></div><div class="sub" style="margin-top:2px">${days[d.getDay()]}, ${d.getDate()}. ${mons[d.getMonth()]}</div></div>`);
+  }else if(mode==='stoppuhr'){
+    const e=swEl();rot($('hS'),(e/1000%60)*6);ring(0);swDraw(e);
+    const lap=sw.laps.length?e-sw.laps[sw.laps.length-1]:0;
+    html(`<div class="big">${fmt(e)}<small>,${pad(Math.floor(e%1000/10))}</small></div><div class="lapt">${sw.laps.length?`<span>R${sw.laps.length+1} ·</span> ${fmtCs(lap)}`:'&nbsp;'}</div>`);
+  }else{
+    const st=ivBusy()?ivState():null;
+    if(ivBusy()&&!st){iv.run=false;iv.acc=0;ivUi();beep(660,.2);setTimeout(()=>beep(880,.2),220);setTimeout(()=>beep(1100,.4),440);buzz([200,100,200,100,400]);done=true}
+    if(st){
+      const {i,p,left}=st,sec=Math.ceil(left);
+      if(iv.run&&i!==iv.last){if(iv.last>=0||i>0){beep(p.k==='work'?1100:660,.35);buzz(300)}iv.last=i}
+      if(iv.run&&sec!==iv.lastSec){if(sec<=3&&sec>0&&left<p.d-.05)beep(520,.08);iv.lastSec=sec}
+      const col=p.k==='work'?'var(--red)':p.k==='rest'?'var(--rest)':'var(--mute)';
+      ring(left/p.d,col);
+      const lbl=p.k==='work'?'Belastung':p.k==='rest'?'Pause':'Gleich geht’s los';
+      html(`<div class="phase ${p.k}">${lbl}</div><div class="big">${left>=60?fmt(Math.ceil(left)*1000):sec}</div><div class="sub">${p.r?`Runde ${p.r} von ${cfg.rounds}`:'&nbsp;'}</div>`);
+    }else{
+      ring(done?1:0,done?'var(--rest)':'');
+      html(done?`<div class="phase rest">Geschafft</div><div class="big">${cfg.rounds}<small> Runden</small></div><div class="sub">Start für eine neue Einheit</div>`
+        :`<div class="phase">Bereit</div><div class="big">${fmtS(cfg.work)}</div><div class="sub">${cfg.rounds} Runden · ${fmtS(cfg.rest)} Pause</div>`);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+let done=false;
+$('ivGo').addEventListener('click',()=>{done=false});
+$('ivReset').addEventListener('click',()=>{done=false});
+
+setMode();swUi();swLaps();ivCfgUi();ivUi();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
